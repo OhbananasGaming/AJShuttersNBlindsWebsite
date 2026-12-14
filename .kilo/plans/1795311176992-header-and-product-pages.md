@@ -1,76 +1,50 @@
-# Plan: Mobile menu animation, blue background, unified underline-style buttons
+# Plan: Update "The AJ difference" section copy on index.html
 
 ## Context
-Current mobile menu uses `hidden` attribute (no animation), white/linen background, and two items are big blue `.btn.btn-primary` buttons while others are nav links — inconsistent. User wants: pull-down animation revealing items one-by-one, blue (primary) background, all items same simple underline style (white text), no big blue buttons.
+`index.html` section `<!-- ================= INTRO ================= -->` (lines ~101-115) currently has an eyebrow "The AJ difference", a large display paragraph ("Light is the thing you live with every day..."), and a 3-column grid of three short supporting paragraphs. User wants this section to showcase the provided three-paragraph copy.
 
 ## Goal
-- Mobile menu panel slides down from top with staggered item reveal.
-- Panel background = primary blue (`var(--ink)`), text white (`var(--linen)`).
-- All menu items (Gallery, Reviews, 4 products, Call, Get A Free Quote) use the simple underline nav-link style (`nlink t-linen`), white text, no `.btn`.
+Replace the display paragraph and the three grid paragraphs with the provided copy, keeping the eyebrow and section wrapper.
 
-## Changes
+## New copy (3 paragraphs)
+1. "At AJ Shutters N Blinds, we believe the right window furnishings can transform your home. Whether you're looking for modern blinds, elegant curtains, timeless plantation shutters or practical outdoor shading, we have solutions to suit your home, lifestyle and budget."
+2. "We bring together quality products, contemporary designs and personalised service to help you create spaces that look beautiful and feel comfortable."
+3. "From the initial consultation and measuring through to product selection and installation, we're here to make the process simple."
 
-### A. CSS (css/site.css)
-Replace the mobile menu CSS block with:
+## Changes (index.html, lines ~105-113)
+Replace:
 ```
-.hdr-mobile-menu{max-height:0;opacity:0;overflow:hidden;transform:translateY(-12px);transition:max-height .45s ease,opacity .35s ease,transform .35s ease,padding .35s ease;padding:0 1.25rem;background:var(--ink);color:var(--linen)}
-.hdr-mobile-menu.is-open{max-height:700px;opacity:1;transform:translateY(0);padding:1.25rem}
-.hdr-mobile-nav{display:flex;flex-direction:column;gap:.85rem}
-.hdr-mobile-nav > *{opacity:0;transform:translateY(-8px);transition:opacity .35s ease,transform .35s ease}
-.hdr-mobile-menu.is-open .hdr-mobile-nav > *{opacity:1;transform:translateY(0)}
-.hdr-mobile-menu.is-open .hdr-mobile-nav > *:nth-child(1){transition-delay:.05s}
-... (nth-child 2..10 with .05s increments)
-.hdr-desktop-nav{display:flex;align-items:center;gap:2rem}
-.hdr-desktop-cta{display:flex;align-items:center;gap:.75rem}
-.hdr-desktop-row2{display:block}
-.hdr-hamburger{display:none}
-@media (max-width:640px){
-  .hdr-hamburger{display:inline-flex;flex-direction:column;gap:4px;background:none;border:0;cursor:pointer;padding:.5rem}
-  .hdr-hamburger span{display:block;width:22px;height:2px;background:var(--linen);border-radius:2px}
-  .hdr-desktop-nav,.hdr-desktop-cta,.hdr-desktop-row2{display:none!important}
-}
+<p class="display reveal" style="font-size:clamp(1.7rem,4vw,3.1rem);line-height:1.18;letter-spacing:-.018em;font-weight:360">
+  Light is the thing you live with every day. We make it yours —
+  <span class="ital t-brass-deep">measuring each window, explaining your options</span>, and fitting shutters and blinds that sit flush, work smoothly, and look like they were always meant to be there.
+</p>
+<div class="mt-12 grid sm:grid-cols-3 gap-8 reveal">
+  <p class="text-[.98rem] leading-relaxed t-soft">A genuinely local specialist based in Harrisdale, working with homeowners who want their window coverings done once and done right.</p>
+  <p class="text-[.98rem] leading-relaxed t-soft">Designs shown and explained at the quote, with an easy, no-pressure, no-obligation approach from the very first visit.</p>
+  <p class="text-[.98rem] leading-relaxed t-soft">Quality materials, top-notch measurements and attention to detail — reflected in five-star reviews from across the community.</p>
+</div>
 ```
-Note: `.hdr-mobile-menu` no longer uses `display:none`/`hidden`-driven; visibility controlled by `.is-open` class + max-height. Keep `hidden` attribute for no-JS fallback but JS removes it on load.
+with:
+```
+<div class="mt-6 space-y-6 reveal max-w-3xl">
+  <p class="text-[1.05rem] leading-relaxed t-soft">At AJ Shutters N Blinds, we believe the right window furnishings can transform your home. Whether you're looking for modern blinds, elegant curtains, timeless plantation shutters or practical outdoor shading, we have solutions to suit your home, lifestyle and budget.</p>
+  <p class="text-[1.05rem] leading-relaxed t-soft">We bring together quality products, contemporary designs and personalised service to help you create spaces that look beautiful and feel comfortable.</p>
+  <p class="text-[1.05rem] leading-relaxed t-soft">From the initial consultation and measuring through to product selection and installation, we're here to make the process simple.</p>
+</div>
+```
 
-### B. HTML (all 6 pages)
-In each page's `#mobile-menu` nav, change the two button anchors from
-`<a href="tel:..." class="btn btn-primary text-[.9rem] px-5">Call 0405 955 131</a>`
-and
-`<a href="#contact" class="btn btn-primary text-[.9rem] px-5">Get A Free Quote</a>`
-to
-`<a href="tel:..." class="nlink t-linen">Call 0405 955 131</a>`
-and
-`<a href="#contact" class="nlink t-linen">Get A Free Quote</a>`.
-Also change Gallery/Reviews links in mobile menu from `t-ink` to `t-linen` for consistency on blue background.
-
-### C. JS (all 6 pages)
-Replace the hamburger toggle logic (which used `menu.hidden`) with class-based toggling:
-```
-var btn = document.querySelector('.hdr-hamburger');
-var menu = document.getElementById('mobile-menu');
-if(btn && menu){
-  menu.removeAttribute('hidden');
-  btn.addEventListener('click', function(){
-    var open = menu.classList.toggle('is-open');
-    btn.setAttribute('aria-expanded', String(open));
-  });
-  menu.querySelectorAll('a').forEach(function(a){
-    a.addEventListener('click', function(){ menu.classList.remove('is-open'); btn.setAttribute('aria-expanded','false'); });
-  });
-  document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ menu.classList.remove('is-open'); btn.setAttribute('aria-expanded','false'); } });
-}
-```
+Keep the eyebrow `The AJ difference` and the section wrapper.
 
 ## Affected files
-css/site.css, index.html, Gallery.html, products/blinds.html, products/Curtains.html, products/Shutters.html, products/OutdoorBlinds.html
+index.html
 
 ## Validation
-- Mobile: clicking hamburger slides the blue panel down; items fade/slide in one-by-one.
-- All menu items white text, simple underline style (no blue buttons).
-- Desktop: mobile menu hidden, two-row header unchanged.
-- Hide-on-scroll still works.
+- Section renders the three new paragraphs; old "Light is the thing..." and the three old supporting lines are gone.
+- `text-[1.05rem]` is defined in site.css (yes, `.text-\[1\.05rem\]` exists).
+- Layout: single column of paragraphs within max-w-5xl container; no overflow.
+- Other sections (process, etc.) unchanged.
 
 ## Risks
-- `max-height: 700px` must exceed actual menu height; adjust if content grows.
-- Removing `hidden` via JS means no-JS users see the collapsed panel (max-height 0) — acceptable.
-- Ensure the toggle JS replaces (not duplicates) the previous `hidden`-based version.
+- Removing the large display headline changes the visual weight of the section; the eyebrow remains as the section label. Acceptable per user request.
+- Exact whitespace/indentation must match for the edit to succeed; use the surrounding context (eyebrow line + closing `</div></section>`).
+- No CSS changes needed.
